@@ -1,0 +1,11 @@
+float32 stable time 55.8s, one-step MSE 3.15e-07
+float64 55.83s, noise floor p5 55.83s, spread 55.82-55.83s
+W16A16   stable   55.9s  one-step MSE 3.18e-07  clip 2.3e-08
+W8A16    stable   52.0s  one-step MSE 7.95e-07  clip 3.5e-08
+W8A8     stable   48.6s  one-step MSE 3.80e-06  clip 2.8e-08
+W4A8     stable   15.9s  one-step MSE 6.04e-04  clip 6.8e-07
+W4A4     stable    9.1s  one-step MSE 3.44e-03  clip 1.5e-06
+W4_only  stable   15.9s  one-step MSE 5.99e-04  clip 0.0e+00
+A4_only  stable    9.3s  one-step MSE 3.13e-03  clip 2.1e-05
+state16  stable   55.8s
+state8   stable   42.3s

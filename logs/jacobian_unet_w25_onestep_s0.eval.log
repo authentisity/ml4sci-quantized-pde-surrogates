@@ -1,0 +1,8 @@
+/usr/lib/python3.14/site-packages/torch/jit/_script.py:1485: FutureWarning: `torch.jit.script` is not supported in Python 3.14+ and may break. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+float32 {'sigma_max_mean': 1.945, 'sigma_max_median': 1.935, 'growth_jvp': 0.0808, 'growth_fd_0.1': 0.08, 'growth_fd_1': 0.0764, 'growth_fd_3': 0.0742, 'step_error_rms': 0.0012}
+W8A8 {'sigma_max_mean': 1.9483, 'sigma_max_median': 1.9374, 'growth_jvp': 0.0774, 'growth_fd_0.1': 0.2789, 'growth_fd_1': 0.0821, 'growth_fd_3': 0.0736, 'step_error_rms': 0.0087}
+W4A8 {'sigma_max_mean': 1.9341, 'sigma_max_median': 1.9283, 'growth_jvp': 0.068, 'growth_fd_0.1': 0.2724, 'growth_fd_1': 0.0768, 'growth_fd_3': 0.0676, 'step_error_rms': 0.032}
+W4A4 {'sigma_max_mean': 1.7152, 'sigma_max_median': 1.7092, 'growth_jvp': 0.0547, 'growth_fd_0.1': 2.4223, 'growth_fd_1': 0.4326, 'growth_fd_3': 0.1255, 'step_error_rms': 0.1292}
+W4_only {'sigma_max_mean': 1.9396, 'sigma_max_median': 1.9332, 'growth_jvp': 0.0688, 'growth_fd_0.1': 0.0714, 'growth_fd_1': 0.0712, 'growth_fd_3': 0.067, 'step_error_rms': 0.0312}
+A4_only {'sigma_max_mean': 1.7204, 'sigma_max_median': 1.7089, 'growth_jvp': 0.0595, 'growth_fd_0.1': 2.4165, 'growth_fd_1': 0.4387, 'growth_fd_3': 0.1454, 'step_error_rms': 0.1237}

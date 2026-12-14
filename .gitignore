@@ -1,0 +1,6 @@
+# Data and checkpoints are not tracked (see README)
+data/
+runs/
+
+__pycache__/
+*.pyc
