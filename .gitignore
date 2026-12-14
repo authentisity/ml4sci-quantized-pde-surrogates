@@ -2,5 +2,10 @@
 data/
 runs/
 
+# Local only: report, slides and other project files, superseded runs, Claude settings
+report/
+archive/
+.claude/
+
 __pycache__/
 *.pyc
