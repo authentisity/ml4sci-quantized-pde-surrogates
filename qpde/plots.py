@@ -9,6 +9,23 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
+# Figures are drawn at the width they print at in the paper, so text prints at 6.5-7.5 pt.
+plt.rcParams.update(
+    {
+        "font.size": 7,
+        "axes.titlesize": 7.5,
+        "axes.labelsize": 7,
+        "xtick.labelsize": 6.5,
+        "ytick.labelsize": 6.5,
+        "legend.fontsize": 6.5,
+        "lines.linewidth": 1.2,
+        "lines.markersize": 3,
+        "axes.linewidth": 0.6,
+        "legend.handlelength": 1.5,
+    }
+)
+LABELS = {"W4_only": "W4", "A4_only": "A4"}
+
 SURFACE, INK, MUTED, GRID = "#fcfcfb", "#0b0b0b", "#52514e", "#e4e3df"
 BLUE, ORANGE, AQUA, YELLOW = "#2a78d6", "#eb6834", "#1baf7a", "#eda100"
 
@@ -87,16 +104,16 @@ def seed_dots(ax, xs, per_seed, color, label):
     """One faint dot per seed and a line through the means."""
     per_seed = np.array(per_seed)
     for seed_values in per_seed.T:
-        ax.scatter(xs, seed_values, s=26, color=color, alpha=0.35, linewidths=0, zorder=2)
+        ax.scatter(xs, seed_values, s=5, color=color, alpha=0.35, linewidths=0, zorder=2)
     ax.plot(
         xs,
         per_seed.mean(1),
         color=color,
-        linewidth=2,
+        linewidth=1.2,
         marker="o",
-        markersize=8,
+        markersize=3.5,
         markeredgecolor=SURFACE,
-        markeredgewidth=1.5,
+        markeredgewidth=0.6,
         label=label,
         zorder=3,
     )
@@ -104,24 +121,24 @@ def seed_dots(ax, xs, per_seed, color, label):
 
 def save(fig, name):
     FIGURES.mkdir(exist_ok=True)
-    fig.savefig(FIGURES / name, dpi=200, facecolor=SURFACE)
+    fig.savefig(FIGURES / name, dpi=300, facecolor=SURFACE)
     plt.close(fig)
 
 
 def relative_length(families):
     """RQ1: ratio to float32 by bit width, one line per model family (one-step training)."""
     fig, ax = axes(
-        (7.5, 4.2),
-        "Bit width (weights / activations)",
-        "Stable rollout length relative to float32",
-        "Rollout length by bit width, one-step training, 3 seeds",
+        (2.5, 1.45),
+        "Bit width",
+        "Fraction of float32",
+        "One-step training, 3 seeds",
     )
     xs = np.arange(len(WIDTHS))
     offsets = np.linspace(-0.1, 0.1, len(families))
     for (label, runs, color), offset in zip(families, offsets):
         ratios = [[score(r, w) / score(r, "float32") for r in runs] for w in WIDTHS]
         seed_dots(ax, xs + offset, ratios, color, label)
-    ax.axhline(1, color=MUTED, linewidth=1, linestyle="--")
+    ax.axhline(1, color=MUTED, linewidth=0.6, linestyle="--")
     ax.set_xticks(xs, WIDTHS)
     ax.set_ylim(0, 1.15)
     ax.legend(frameon=False, loc="lower left", labelcolor=INK)
@@ -141,22 +158,23 @@ def methods_panel(ax, runs_by_method, names, unit):
 def training_methods(ks_runs, bubble_runs, persistence):
     """RQ3a: PTQ stable length by training method, KS U-Net and BubbleML."""
     names = ["float32", "W8A8", "W4A8", "W4A4"]
-    fig, axs = plt.subplots(1, 2, figsize=(11, 4), facecolor=SURFACE, layout="constrained")
+    fig, axs = plt.subplots(1, 2, figsize=(3.9, 1.45), facecolor=SURFACE, layout="constrained")
     for ax, runs, unit, title in (
         (axs[0], ks_runs, "Stable time (s)", "KS U-Net"),
-        (axs[1], bubble_runs, "Stable steps (θ rel. L2 < 0.7)", "BubbleML U-Net"),
+        (axs[1], bubble_runs, "Stable steps", "BubbleML U-Net"),
     ):
         style(ax, title)
         methods_panel(ax, runs, names, unit)
         ax.set_ylim(0, None)
         ax.set_xlabel("Bit width (PTQ)", color=MUTED)
-    axs[1].axhline(persistence, color=MUTED, linewidth=1, linestyle="--")
+    axs[1].axhline(persistence, color=MUTED, linewidth=0.6, linestyle="--")
     axs[1].annotate(
-        "persistence (repeat the current frame)",
+        "persistence",
         (0, persistence),
-        xytext=(0, 4),
+        xytext=(0, 2),
         textcoords="offset points",
         color=MUTED,
+        fontsize=6,
     )
     axs[0].legend(frameon=False, labelcolor=INK)
     save(fig, "training_methods.png")
@@ -167,15 +185,15 @@ def style(ax, title):
     ax.spines[["top", "right"]].set_visible(False)
     ax.spines[["left", "bottom"]].set_color(GRID)
     ax.tick_params(colors=MUTED, length=0)
-    ax.grid(axis="y", color=GRID, linewidth=0.8)
+    ax.grid(axis="y", color=GRID, linewidth=0.5)
     ax.set_axisbelow(True)
-    ax.set_title(title, color=INK, loc="left", fontsize=12)
+    ax.set_title(title, color=INK, loc="left")
 
 
 def qat_vs_noise(panels):
     """RQ3b: PTQ, matched-noise fine-tuning and QAT at each target width, as a ratio to float32."""
     fig, axs = plt.subplots(
-        1, len(panels), figsize=(5.5 * len(panels), 4), facecolor=SURFACE, layout="constrained", squeeze=False
+        1, len(panels), figsize=(4.94, 1.32), facecolor=SURFACE, layout="constrained", squeeze=False
     )
     kinds = [("PTQ", BLUE), ("Float fine-tune + PTQ", MUTED), ("Matched noise + PTQ", ORANGE), ("QAT", AQUA)]
     for ax, (title, prefix, runs) in zip(axs[0], panels):
@@ -197,12 +215,12 @@ def qat_vs_noise(panels):
                 means.append(ratio.mean()), errs.append(ratio.std(ddof=1)), dots.append(ratio)
             ax.bar(xs + offset, means, 0.19, color=color, label=label, alpha=0.9)
             for x, d in zip(xs + offset, dots):
-                ax.scatter([x] * len(d), d, s=12, color=INK, alpha=0.5, zorder=3, linewidths=0)
-        ax.axhline(1, color=MUTED, linewidth=1, linestyle="--")
+                ax.scatter([x] * len(d), d, s=2.5, color=INK, alpha=0.5, zorder=3, linewidths=0)
+        ax.axhline(1, color=MUTED, linewidth=0.6, linestyle="--")
         ax.set_xticks(xs, TARGETS)
-        ax.set_ylim(0, 1.25)
-        ax.set_ylabel("Stable length relative to float32", color=MUTED)
-    axs[0][0].legend(frameon=False, labelcolor=INK, loc="upper right")
+        ax.set_ylim(0, 1.35)
+    axs[0][0].set_ylabel("Fraction of float32", color=MUTED)
+    fig.legend(*axs[0][0].get_legend_handles_labels(), frameon=False, labelcolor=INK, loc="outside upper center", ncol=4)
     save(fig, "qat_vs_noise.png")
 
 
@@ -226,54 +244,65 @@ def predictions(jacobians, ks_runs):
 def mechanism(rows):
     """RQ4: predicted against measured stable time."""
     fig, ax = axes(
-        (5.2, 4.6),
-        "Predicted stable time (s)",
-        "Measured stable time (s)",
-        "KS U-Net: per-step error predicts stable time",
+        (1.66, 1.4),
+        "Predicted (s)",
+        "Measured (s)",
+        "KS U-Net, one-step",
     )
     colors = MECHANISM_COLORS
     for name, color in colors.items():
         pts = np.array([(p, m) for n, p, m in rows if n == name])
-        ax.scatter(pts[:, 0], pts[:, 1], s=40, color=color, label=name, zorder=3, edgecolors=SURFACE)
+        ax.scatter(pts[:, 0], pts[:, 1], s=7, color=color, label=LABELS.get(name, name), zorder=3, linewidths=0)
     top = max(max(p, m) for _, p, m in rows) * 1.08
-    ax.plot([0, top], [0, top], color=MUTED, linewidth=1, linestyle="--")
+    ax.plot([0, top], [0, top], color=MUTED, linewidth=0.6, linestyle="--")
     ax.set_xlim(0, top), ax.set_ylim(0, top)
-    ax.legend(frameon=False, labelcolor=INK, fontsize=8, loc="upper left")
+    ax.legend(frameon=False, labelcolor=INK, fontsize=6, loc="upper left", handletextpad=0.1, borderpad=0.1, labelspacing=0.2)
     save(fig, "mechanism.png")
 
 
 def error_spectrum(unet, fno):
     """RQ2: error by wavenumber at 8 s, before any rollout decorrelates, and the error of the conserved mean."""
-    fig, axs = plt.subplots(1, 2, figsize=(11, 4), facecolor=SURFACE, layout="constrained")
+    fig, axs = plt.subplots(1, 2, figsize=(3.9, 1.45), facecolor=SURFACE, layout="constrained")
     curves = {"float32": INK, "W8A8": ORANGE, "W4_only": PURPLE, "A4_only": BLUE}
-    style(axs[0], "KS U-Net: share of error power by wavenumber at 8 s")
-    style(axs[1], "KS: error of the spatial mean (conserved)")
+    style(axs[0], "KS U-Net: error power at 8 s")
+    style(axs[1], "KS: error of the mean")
     true = np.mean([r["true"]["10"] for r in unet], axis=0)
     axs[0].semilogy(
-        np.arange(1, len(true)), true[1:] / true.sum(), color=MUTED, linewidth=1, linestyle="--", label="true solution"
+        np.arange(1, len(true)), true[1:] / true.sum(), color=MUTED, linewidth=0.8, linestyle="--", label="true solution"
     )
     for name, color in curves.items():
         spec = np.mean([r[name]["10"] for r in unet], axis=0)
-        axs[0].semilogy(np.arange(1, len(spec)), spec[1:] / spec.sum(), color=color, linewidth=2, label=name)
+        axs[0].semilogy(np.arange(1, len(spec)), spec[1:] / spec.sum(), color=color, label=LABELS.get(name, name))
         for runs, line in ((unet, "-"), (fno, "--")):
             drift = np.mean([r[name]["mean_error"] for r in runs], axis=0)
-            axs[1].plot(np.arange(len(drift)) * SECONDS_PER_STEP, drift, color=color, linewidth=2, linestyle=line)
+            axs[1].plot(np.arange(len(drift)) * SECONDS_PER_STEP, drift, color=color, linestyle=line)
     axs[0].set_ylim(1e-8, 1)
-    axs[0].set_xlabel("Wavenumber", color=MUTED), axs[0].set_ylabel("Share of error power, log scale", color=MUTED)
+    axs[0].set_xlabel("Wavenumber", color=MUTED), axs[0].set_ylabel("Share of error power", color=MUTED)
     axs[1].set_xlabel("Rollout time (s)", color=MUTED), axs[1].set_ylabel("|mean error|", color=MUTED)
     (
         axs[1].plot([], [], color=MUTED, linestyle="-", label="U-Net"),
         axs[1].plot([], [], color=MUTED, linestyle="--", label="FNO"),
     )
-    axs[0].legend(frameon=False, labelcolor=INK, fontsize=9)
-    axs[1].legend(frameon=False, labelcolor=INK, fontsize=9)
+    handles = [h for ax in axs for h in ax.get_legend_handles_labels()[0]]
+    labels = [lab for ax in axs for lab in ax.get_legend_handles_labels()[1]]
+    fig.legend(
+        handles,
+        labels,
+        frameon=False,
+        labelcolor=INK,
+        loc="outside upper center",
+        ncol=len(labels),
+        handlelength=1.2,
+        columnspacing=0.8,
+        handletextpad=0.3,
+    )
     save(fig, "error_spectrum.png")
 
 
 def mixed_precision(panels):
     """E5: stable length against weight memory, most sensitive layers at W8A8 vs random layers."""
     fig, axs = plt.subplots(
-        1, len(panels), figsize=(5.5 * len(panels), 4), facecolor=SURFACE, layout="constrained", squeeze=False
+        1, len(panels), figsize=(4.36, 1.38), facecolor=SURFACE, layout="constrained", squeeze=False
     )
     for ax, (title, runs) in zip(axs[0], panels):
         style(ax, title)
@@ -290,17 +319,17 @@ def mixed_precision(panels):
                     for r in runs
                 ]
                 means.append(np.mean(ratios))
-            ax.plot(ks_, means, marker="o", color=color, linewidth=2, label=label)
+            ax.plot(ks_, means, marker="o", color=color, label=label)
         all_high = np.mean([r["test_all_high"] / r["test_float"] for r in runs])
-        ax.axhline(all_high, color=ORANGE, linewidth=1, linestyle="--")
-        ax.annotate("all layers W8A8", (0, all_high), xytext=(2, 4), textcoords="offset points", color=ORANGE)
+        ax.axhline(all_high, color=ORANGE, linewidth=0.6, linestyle="--")
+        ax.annotate("all W8A8", (0, all_high), xytext=(1, 2), textcoords="offset points", color=ORANGE, fontsize=6)
         ax.set_xscale("symlog", linthresh=1)
-        ax.set_xticks(ks_, [str(k) for k in ks_])
+        ax.set_xticks(ks_, [str(k) if k in (0, 1, 4, 16) else "" for k in ks_])
         ax.xaxis.set_minor_locator(plt.NullLocator())
-        ax.set_xlabel(f"Layers kept at W8A8 (of {len(runs[0]['ranked'])})", color=MUTED)
-        ax.set_ylabel("Stable length relative to float32", color=MUTED)
+        ax.set_xlabel(f"Layers at W8A8 (of {len(runs[0]['ranked'])})", color=MUTED)
         ax.set_ylim(0, 1.1)
-    axs[0][0].legend(frameon=False, labelcolor=INK, loc="lower right")
+    axs[0][0].set_ylabel("Fraction of float32", color=MUTED)
+    fig.legend(*axs[0][0].get_legend_handles_labels(), frameon=False, labelcolor=INK, loc="outside upper center", ncol=2)
     save(fig, "mixed_precision.png")
 
 
@@ -500,9 +529,9 @@ def main():
     panels = [
         (t, p, r)
         for t, p, r in (
-            ("KS U-Net, one-step", "unet_w25_onestep", ks["onestep"]),
-            ("KS FNO, one-step", "fno_w25_onestep", fno),
-            ("BubbleML U-Net, one-step", "bubble_onestep", bubble["onestep"]),
+            ("KS U-Net", "unet_w25_onestep", ks["onestep"]),
+            ("KS FNO", "fno_w25_onestep", fno),
+            ("BubbleML U-Net", "bubble_onestep", bubble["onestep"]),
         )
         if r
     ]
