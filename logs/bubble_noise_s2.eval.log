@@ -1,0 +1,15 @@
+mean stable steps at L2 thresholds (0.5, 0.7, 0.85)
+float32    4.9   10.2   19.2  one-step 0.201
+noise floor at 0.5: p5 4.9, spread 4.9-4.9
+noise floor at 0.7: p5 10.2, spread 10.2-10.2
+noise floor at 0.85: p5 19.2, spread 19.2-19.2
+W16A16     4.9   10.2   19.2  one-step 0.201  flux bias 0.067
+W8A16      4.9   10.1   18.5  one-step 0.201  flux bias 0.048
+W8A8       4.8    9.8   17.9  one-step 0.204  flux bias 0.063
+W4A8       4.3    7.8   11.1  one-step 0.218  flux bias 0.059
+W4A4       1.7    3.9    6.1  one-step 0.414  flux bias 0.070
+W4_only    4.4    7.8   10.9  one-step 0.215  flux bias 0.059
+A4_only    1.8    3.8    6.0  one-step 0.403  flux bias 0.193
+state16    5.0   10.5   22.1  one-step 0.201  flux bias 0.060
+state8     5.0   10.5   21.1  one-step 0.201  flux bias 0.076
+clamp      5.0   10.5   22.2  one-step 0.201  flux bias 0.065

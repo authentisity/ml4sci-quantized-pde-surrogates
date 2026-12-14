@@ -1,0 +1,22 @@
+iter       0  loss 2.333e-01  2.1 it/s
+iter     500  loss 2.477e-02  8.4 it/s
+iter    1000  loss 1.721e-02  8.4 it/s
+iter    1500  loss 1.312e-02  8.4 it/s
+iter    2000  loss 1.159e-02  8.5 it/s
+iter    2500  loss 9.441e-03  8.4 it/s
+iter    3000  loss 8.623e-03  8.5 it/s
+iter    3500  loss 7.282e-03  8.5 it/s
+iter    4000  loss 8.236e-03  8.5 it/s
+iter    4500  loss 7.584e-03  8.5 it/s
+iter    5000  loss 7.166e-03  8.5 it/s
+iter    5500  loss 6.424e-03  8.5 it/s
+iter    6000  loss 5.878e-03  8.5 it/s
+iter    6500  loss 6.145e-03  8.5 it/s
+iter    7000  loss 5.870e-03  8.5 it/s
+iter    7500  loss 6.474e-03  8.5 it/s
+iter    8000  loss 5.675e-03  8.5 it/s
+iter    8500  loss 5.472e-03  8.5 it/s
+iter    9000  loss 5.597e-03  8.5 it/s
+iter    9500  loss 5.521e-03  8.5 it/s
+iter    9999  loss 5.417e-03  8.5 it/s
+valid stable time 12.7s, trained in 19.6 min

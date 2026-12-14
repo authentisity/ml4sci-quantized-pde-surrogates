@@ -1,0 +1,5 @@
+# Tested with torch 2.15 (ROCm), numpy 2.5.4, h5py 3.16, matplotlib 3.11 on Python 3.14
+torch>=2.0
+numpy
+h5py
+matplotlib
