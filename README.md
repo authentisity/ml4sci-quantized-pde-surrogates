@@ -1,18 +1,51 @@
 # Quantized Neural PDE Surrogates
 
-_TODO: one-sentence summary of the question and the main finding._
+Does rounding a neural PDE surrogate to 8- or 4-bit integers break its long autoregressive rollouts? On the
+chaotic Kuramoto–Sivashinsky equation even 8-bit PTQ costs 15–28% of the stable rollout, because rounding
+adds error at every step that the dynamics then amplify; quantization-aware training recovers most of the
+4-bit loss.
 
 Kevin Chhim, Hankang Li. EECS 195/221 Machine Learning for Science, UC Irvine, Fall 2026.
 
-_TODO: links to the paper and slides._
+Paper: [`paper.pdf`](paper.pdf)
 
 ## Abstract
 
-_TODO_
+Neural PDE surrogates are often deployed in low-precision integer arithmetic, and their autoregressive
+rollouts feed every prediction back as the next input. We measure how much 8- and 4-bit weights and
+activations shorten stable rollouts of U-Net and Fourier neural operator (FNO) surrogates on the chaotic
+Kuramoto–Sivashinsky (KS) equation and on BubbleML pool boiling. The first and last layers and the state
+passed between steps stay in float32, a milder setting than a fully integer model. With post-training
+quantization (PTQ), the KS U-Net keeps 0.72 ± 0.10 of its float32 stable time at W8A8 and 0.22 ± 0.07 at
+W4A4, and the FNO keeps 0.85 and 0.19. These losses are over 100 times the change caused by perturbing the
+initial condition. On BubbleML, W8A8 costs at most 6% and W4A4 is worse than repeating the current frame.
+Quantization barely changes the error growth rate or the Jacobian norm but raises the per-step error, and a
+linearized error model with the float32 growth rate predicts the quantized stable time within 25% in 8 of 12
+model and bit-width combinations. Noise injection and pushforward training slow error growth and lengthen
+float32 rollouts, but their advantage shrinks at 8 bits and is nearly gone at 4 bits. Quantization-aware
+training (QAT) recovers most of the loss for one-step models: at W4A4 it keeps 0.67 (U-Net), 0.61 (FNO) and
+0.87 (BubbleML) of float32, against 0.19–0.31 for PTQ. Fine-tuning with Gaussian noise matched to the
+quantizer step recovers at most about half as much, and adds little at W4A8. On BubbleML, keeping the 4 most
+rollout-sensitive of 16 layers at 8 bits recovers 0.77 of the float32 rollout length for 5% more weight
+memory than uniform W4A4.
 
 ## Main results
 
-_TODO: three or four key findings, with numbers from `results/summary.md`._
+All numbers are ratios to the same seed's float32 model, mean ± standard deviation over three seeds
+(one-step training; see `results/summary.md`).
+
+- **8 bits is not free on a chaotic problem.** With W8A8 PTQ the KS U-Net keeps 0.72 ± 0.10 of its float32
+  stable time and the FNO 0.85 ± 0.04. Every KS model loses at least 4.5 s, while perturbing the initial
+  condition by 10⁻⁶ moves the stable time by at most 0.03 s. BubbleML keeps 0.99 ± 0.05.
+- **4 bits breaks rollouts.** W4A4 keeps 0.22 (KS U-Net), 0.19 (FNO) and 0.31 (BubbleML); on BubbleML the
+  4-bit model (3.1 steps) is worse than repeating the current frame (4.4 steps).
+- **The cause is per-step error, not amplification.** The error growth rate barely changes, while the
+  one-step error rises about 7× (U-Net, W8A8) to 100× (W4A4). An error model with the float32 growth rate
+  predicts the quantized stable time within 25% in 8 of 12 cases.
+- **QAT recovers most of the 4-bit loss.** Fine-tuned for 25% of the training budget, QAT keeps 0.67, 0.61 and
+  0.87 at W4A4, against 0.21, 0.19 and 0.30 for the same fine-tuning without quantizers. Matched-noise
+  fine-tuning recovers at most about half as much. On BubbleML, keeping the 4 most sensitive of 16 layers at
+  W8A8 recovers 0.77 for 5% more weight memory than W4A4.
 
 ![Stable rollout length relative to float32 by bit width](figures/relative_length.png)
 
@@ -20,7 +53,8 @@ _TODO: three or four key findings, with numbers from `results/summary.md`._
 
 ```
 qpde/           models, fake quantization, training and evaluation (KS and BubbleML)
-  analysis/     error spectrum (RQ2), Jacobian and error growth (RQ4), layer sensitivity (E5)
+  analysis/     error spectrum (RQ2), Jacobian and error growth (RQ4), layer sensitivity (E5),
+                BubbleML stability threshold
   plots.py      figures and results/summary.md
 scripts/        the full experiment pipeline
 tests/          unit tests
@@ -43,7 +77,7 @@ Data (not included):
   `phlippe/Kuramoto-Sivashinsky-1D` (PDE-Refiner), in `data/ks/`.
 - **BubbleML**: the course file `bubbleml2_Twall106_128.npz` in `data/bubbleml/` (or pass `--data`).
 
-Trained checkpoints are not included. _TODO: link, if released._
+Trained checkpoints are not included.
 
 ## Reproducing
 
@@ -53,7 +87,7 @@ python -m unittest tests.test_core   # 39 tests, a few seconds on CPU
 bash scripts/train.sh                # float32 base models
 bash scripts/finetune.sh             # QAT, matched activation noise, float fine-tuning control
 bash scripts/evaluate.sh             # PTQ sweeps
-bash scripts/analysis.sh             # RQ2, RQ4, E5, then figures and results/summary.md
+bash scripts/analysis.sh             # RQ2, RQ4, E5, BubbleML threshold, then figures and results/summary.md
 ```
 
 Each script skips outputs that already exist, so it can be restarted. The full pipeline takes about
@@ -75,7 +109,15 @@ on the same GPU.
 
 ## Citation
 
-_TODO_
+```bibtex
+@misc{chhim2026quantized,
+  title        = {Quantized Neural {PDE} Surrogates: Does Low-Precision Inference Break Long Autoregressive Rollouts?},
+  author       = {Chhim, Kevin and Li, Hankang},
+  year         = {2026},
+  note         = {EECS 195/221 Machine Learning for Science, University of California, Irvine},
+  howpublished = {\url{https://github.com/authentisity/ml4sci-quantized-pde-surrogates}}
+}
+```
 
 ## License
 

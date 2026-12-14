@@ -14,5 +14,6 @@ for s in $SEEDS; do
     evaluate jacobian_$name python -m qpde.analysis.jacobian --ckpt runs/$name.pt
   done
 done
+evaluate threshold_check python -m qpde.analysis.threshold_check  # BubbleML threshold, on frames 0-599 only
 
 python -m qpde.plots
